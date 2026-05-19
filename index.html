@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic Calculator</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .calculator {
+            background-color: #333;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            padding: 20px;
+            width: 300px;
+        }
+        .display {
+            background-color: #222;
+            color: #00E676;
+            font-size: 2.5rem;
+            text-align: right;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            min-height: 45px;
+            word-wrap: break-word;
+            border: 1px solid #444;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        button {
+            padding: 15px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #555;
+            color: white;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #777;
+        }
+        button:active {
+            background-color: #999;
+        }
+        .operator {
+            background-color: #ff9800;
+            color: white;
+        }
+        .operator:hover {
+            background-color: #fb8c00;
+        }
+        .clear {
+            background-color: #f44336;
+            grid-column: span 2;
+        }
+        .clear:hover {
+            background-color: #e53935;
+        }
+        .equals {
+            background-color: #2196F3;
+            grid-column: span 2;
+        }
+        .equals:hover {
+            background-color: #1e88e5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="display" id="display">0</div>
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="operator" onclick="appendOperator('/')">/</button>
+            <button class="operator" onclick="appendOperator('*')">×</button>
+            
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperator('-')">-</button>
+            
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+            
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button class="equals" onclick="calculate()">=</button>
+            
+            <button onclick="appendNumber('0')" style="grid-column: span 3;">0</button>
+            <button onclick="appendNumber('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        let currentDisplay = '0';
+        let calculationString = '';
+
+        function updateDisplay() {
+            document.getElementById('display').innerText = currentDisplay;
+        }
+
+        function appendNumber(number) {
+            if (currentDisplay === '0' || currentDisplay === 'Error') {
+                currentDisplay = number;
+                calculationString = number;
+            } else {
+                currentDisplay += number;
+                calculationString += number;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(operator) {
+            if (currentDisplay === 'Error') return;
+            // Prevent multiple operators in a row visually
+            currentDisplay = ''; 
+            calculationString += operator;
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentDisplay = '0';
+            calculationString = '';
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+                // Use Function instead of eval for slightly better security practice
+                const result = new Function('return ' + calculationString)();
+                
+                // Handle division by zero or invalid maths
+                if (!isFinite(result) || isNaN(result)) {
+                    throw new Error("Invalid");
+                }
+                
+                // Round to avoid long floating point errors (e.g., 0.1 + 0.2)
+                currentDisplay = Math.round(result * 100000000) / 100000000;
+                currentDisplay = currentDisplay.toString();
+                calculationString = currentDisplay;
+            } catch (error) {
+                currentDisplay = 'Error';
+                calculationString = '';
+            }
+            updateDisplay();
+        }
+    </script>
+
+</body>
+</html>
